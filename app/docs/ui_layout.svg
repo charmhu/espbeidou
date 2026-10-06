@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 500" font-family="Microsoft YaHei, sans-serif" font-size="13">
+  <defs>
+    <style>
+      .screen { fill:#f5f7f5; stroke:#1a2a33; stroke-width:2; rx:6; }
+      .topbar { fill:#1a2a33; }
+      .card { fill:#ffffff; stroke:#526774; stroke-width:1; rx:6; }
+      .card2 { fill:#eaf2ed; stroke:#526774; stroke-width:1; rx:6; }
+      .tab { fill:#ecf0f1; stroke:#bdc3c7; stroke-width:1; rx:4; }
+      .tab-active { fill:#2c7a4f; }
+      .lbl { fill:#1a2a33; font-weight:bold; }
+      .sub { fill:#526774; font-size:11; }
+      .wht { fill:#ffffff; }
+      .teal { fill:#2c7a4f; font-weight:bold; }
+      .dot { stroke:#1a2a33; stroke-width:0.5; }
+    </style>
+  </defs>
+
+  <text x="410" y="28" text-anchor="middle" font-size="18" font-weight="bold" fill="#1a2a33">主界面布局（航行状态页）</text>
+
+  <!-- 屏幕外框 -->
+  <rect x="30" y="50" width="760" height="430" class="screen"/>
+
+  <!-- 顶栏 -->
+  <rect x="30" y="50" width="760" height="56" class="topbar"/>
+  <text x="56" y="82" class="wht" font-size="15" font-weight="bold">船舶定位 · 大连海事大学</text>
+  <text x="420" y="82" text-anchor="middle" class="wht" font-size="14">2026-10-04 14:32:18</text>
+
+  <!-- 状态灯组 -->
+  <g transform="translate(560, 60)">
+    <text x="0" y="18" class="wht" font-size="11">北斗</text>
+    <circle cx="22" cy="34" r="5" fill="#34c759" class="dot"/>
+    <text x="60" y="18" class="wht" font-size="11">姿态</text>
+    <circle cx="82" cy="34" r="5" fill="#34c759" class="dot"/>
+    <text x="120" y="18" class="wht" font-size="11">WIFI</text>
+    <circle cx="142" cy="34" r="5" fill="#34c759" class="dot"/>
+  </g>
+
+  <!-- 北斗定位卡片 -->
+  <rect x="50" y="120" width="720" height="92" class="card2"/>
+  <text x="66" y="144" class="lbl">北斗定位</text>
+  <text x="66" y="162" class="sub">卫星 08</text>
+  <text x="66" y="180" class="sub">定位类型 RTK固定</text>
+  <text x="66" y="198" class="sub">数据年龄 0.2 s</text>
+
+  <text x="280" y="162" class="lbl">纬度</text>
+  <text x="280" y="184" class="teal" font-size="16">38.868997 N</text>
+  <text x="500" y="162" class="lbl">经度</text>
+  <text x="500" y="184" class="teal" font-size="16">121.522585 E</text>
+  <text x="700" y="162" class="lbl">高程</text>
+  <text x="700" y="184" class="teal" font-size="16">22.8 m</text>
+
+  <!-- 航行卡片 -->
+  <rect x="50" y="226" width="720" height="120" class="card"/>
+  <text x="66" y="250" class="lbl">航行</text>
+  <g font-size="11" fill="#526774">
+    <text x="80" y="270">船速</text>
+    <text x="220" y="270">航迹向</text>
+    <text x="360" y="270">船艏向</text>
+    <text x="500" y="270">横摇</text>
+    <text x="640" y="270">纵摇</text>
+  </g>
+  <g class="teal" font-size="20">
+    <text x="80" y="310">0.04 kn</text>
+    <text x="220" y="310">264.3°</text>
+    <text x="360" y="310">104.6°</text>
+    <text x="500" y="310">-4.23°</text>
+    <text x="640" y="310">0.00°</text>
+  </g>
+
+  <!-- 底部 Tab -->
+  <g transform="translate(50, 360)">
+    <rect x="0" y="0" width="120" height="36" class="tab-active"/>
+    <text x="60" y="23" text-anchor="middle" class="wht" font-size="13">航行状态</text>
+    <rect x="130" y="0" width="120" height="36" class="tab"/>
+    <text x="190" y="23" text-anchor="middle" class="lbl" font-size="13">船体姿态</text>
+    <rect x="260" y="0" width="120" height="36" class="tab"/>
+    <text x="320" y="23" text-anchor="middle" class="lbl" font-size="13">船舶参数</text>
+    <rect x="390" y="0" width="120" height="36" class="tab"/>
+    <text x="450" y="23" text-anchor="middle" class="lbl" font-size="13">WiFi配置</text>
+    <rect x="520" y="0" width="120" height="36" class="tab"/>
+    <text x="580" y="23" text-anchor="middle" class="lbl" font-size="13">信息设置</text>
+  </g>
+
+  <!-- 底部说明 -->
+  <text x="410" y="465" text-anchor="middle" class="sub">
+    顶栏时钟优先显示姿态传感器 RTC；无 RTC 时退回系统时钟（SNTP 或 GNSS 授时）
+  </text>
+</svg>

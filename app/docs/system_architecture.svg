@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" font-family="Microsoft YaHei, sans-serif" font-size="14">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2c3e50"/>
+    </marker>
+    <style>
+      .box { fill:#eaf2ed; stroke:#526774; stroke-width:1.5; rx:8; }
+      .box-core { fill:#d4e8dc; stroke:#2c7a4f; stroke-width:2; rx:10; }
+      .box-ext { fill:#fdf2e8; stroke:#c97a2c; stroke-width:1.5; rx:8; }
+      .lbl { fill:#1a2a33; font-weight:bold; }
+      .sub { fill:#526774; font-size:12; }
+      .pin { fill:#fff; stroke:#526774; stroke-width:1; rx:4; }
+      .arrow { stroke:#2c3e50; stroke-width:1.8; fill:none; marker-end:url(#arrow); }
+      .note { fill:#c97a2c; font-size:11; }
+    </style>
+  </defs>
+
+  <!-- 标题 -->
+  <text x="450" y="32" text-anchor="middle" font-size="20" font-weight="bold" fill="#1a2a33">船载终端系统架构</text>
+
+  <!-- 核心：ESP32-S3 终端 -->
+  <rect x="300" y="180" width="300" height="180" class="box-core"/>
+  <text x="450" y="210" text-anchor="middle" class="lbl">ESP32-S3 船载终端</text>
+  <text x="450" y="232" text-anchor="middle" class="sub">微雪 ESP32-S3-Touch-LCD-7</text>
+  <text x="450" y="250" text-anchor="middle" class="sub">800×480 RGB LCD + GT911 触摸</text>
+
+  <!-- 内部模块 -->
+  <rect x="318" y="270" width="120" height="34" class="pin"/>
+  <text x="378" y="292" text-anchor="middle" class="lbl">LVGL 界面</text>
+  <rect x="462" y="270" width="120" height="34" class="pin"/>
+  <text x="522" y="292" text-anchor="middle" class="lbl">网络上传</text>
+  <rect x="318" y="314" width="120" height="34" class="pin"/>
+  <text x="378" y="336" text-anchor="middle" class="lbl">SNTP 授时</text>
+  <rect x="462" y="314" width="120" height="34" class="pin"/>
+  <text x="522" y="336" text-anchor="middle" class="lbl">系统时钟</text>
+
+  <!-- GNSS 模块 -->
+  <rect x="40" y="80" width="220" height="120" class="box-ext"/>
+  <text x="150" y="108" text-anchor="middle" class="lbl">北斗/GNSS 接收机</text>
+  <text x="150" y="130" text-anchor="middle" class="sub">维特 WTRTK-982（UM982）</text>
+  <text x="150" y="150" text-anchor="middle" class="sub">双天线 RTK 定位定向</text>
+  <text x="150" y="170" text-anchor="middle" class="sub">NMEA 0183 · 自适应波特率</text>
+  <line x1="260" y1="140" x2="300" y2="220" class="arrow"/>
+  <text x="270" y="172" class="note">UART0 RX=GPIO44</text>
+
+  <!-- 姿态传感器 -->
+  <rect x="40" y="340" width="220" height="120" class="box-ext"/>
+  <text x="150" y="368" text-anchor="middle" class="lbl">姿态传感器</text>
+  <text x="150" y="390" text-anchor="middle" class="sub">WitMotion 6/9 轴 IMU</text>
+  <text x="150" y="410" text-anchor="middle" class="sub">Modbus RTU · 9600 8N1</text>
+  <text x="150" y="430" text-anchor="middle" class="sub">横摇/纵摇/RTC 时间</text>
+  <line x1="260" y1="400" x2="300" y2="320" class="arrow"/>
+  <text x="270" y="370" class="note">UART1 RX15/TX16</text>
+
+  <!-- LCD -->
+  <rect x="640" y="80" width="220" height="100" class="box"/>
+  <text x="750" y="110" text-anchor="middle" class="lbl">RGB LCD</text>
+  <text x="750" y="132" text-anchor="middle" class="sub">800×480 · 触摸</text>
+  <text x="750" y="152" text-anchor="middle" class="sub">航行状态 / 船体姿态 / 设置</text>
+  <line x1="640" y1="130" x2="600" y2="220" class="arrow"/>
+
+  <!-- WiFi -->
+  <rect x="640" y="360" width="220" height="100" class="box"/>
+  <text x="750" y="390" text-anchor="middle" class="lbl">Wi-Fi / 服务器</text>
+  <text x="750" y="412" text-anchor="middle" class="sub">UDP/TCP 数据上报</text>
+  <text x="750" y="432" text-anchor="middle" class="sub">SNTP 时间同步</text>
+  <line x1="640" y1="410" x2="600" y2="320" class="arrow"/>
+
+  <!-- USB 刷机 -->
+  <rect x="340" y="430" width="220" height="60" class="box"/>
+  <text x="450" y="458" text-anchor="middle" class="lbl">原生 USB（COM4）</text>
+  <text x="450" y="478" text-anchor="middle" class="sub">烧录 / 日志监控</text>
+  <line x1="450" y1="430" x2="450" y2="360" class="arrow"/>
+</svg>

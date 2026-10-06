@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" font-family="Microsoft YaHei, sans-serif" font-size="13">
+  <defs>
+    <style>
+      .row { fill:#ffffff; stroke:#dfe4e6; stroke-width:1; }
+      .row-alt { fill:#f5f7f5; stroke:#dfe4e6; stroke-width:1; }
+      .dot-green { fill:#34c759; stroke:#1a2a33; stroke-width:0.5; }
+      .dot-gray { fill:#a6b3ba; stroke:#1a2a33; stroke-width:0.5; }
+      .dot-blink { fill:#34c759; stroke:#1a2a33; stroke-width:0.5; opacity:0.4; }
+      .lbl { fill:#1a2a33; font-weight:bold; }
+      .sub { fill:#526774; }
+      .hdr { fill:#1a2a33; }
+    </style>
+  </defs>
+
+  <text x="400" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#1a2a33">顶部状态指示灯含义</text>
+
+  <!-- 表头 -->
+  <rect x="60" y="55" width="680" height="36" fill="#1a2a33"/>
+  <text x="100" y="78" fill="#fff" font-weight="bold">指示灯</text>
+  <text x="280" y="78" fill="#fff" font-weight="bold">颜色</text>
+  <text x="430" y="78" fill="#fff" font-weight="bold">含义</text>
+
+  <!-- 北斗灯 -->
+  <rect x="60" y="95" width="680" height="44" class="row"/>
+  <circle cx="100" cy="117" r="7" class="dot-green"/>
+  <text x="130" y="122" class="lbl">北斗</text>
+  <text x="280" y="122" class="sub">常绿</text>
+  <text x="430" y="122" class="sub">RTK 固定解 / RTK 浮点解（坐标可信）</text>
+
+  <rect x="60" y="141" width="680" height="44" class="row-alt"/>
+  <circle cx="92" cy="163" r="7" class="dot-green"/>
+  <circle cx="108" cy="163" r="7" class="dot-blink"/>
+  <text x="130" y="168" class="lbl">北斗</text>
+  <text x="280" y="168" class="sub">绿色闪烁（1Hz）</text>
+  <text x="430" y="168" class="sub">有数据但非 RTK（未定位/单点/差分）</text>
+
+  <rect x="60" y="187" width="680" height="44" class="row"/>
+  <circle cx="100" cy="209" r="7" class="dot-gray"/>
+  <text x="130" y="214" class="lbl">北斗</text>
+  <text x="280" y="214" class="sub">常灰</text>
+  <text x="430" y="214" class="sub">超过 3 秒未收到 GNSS 数据（断线/未接）</text>
+
+  <!-- 姿态灯 -->
+  <rect x="60" y="233" width="680" height="44" class="row-alt"/>
+  <circle cx="100" cy="255" r="7" class="dot-green"/>
+  <text x="130" y="260" class="lbl">姿态</text>
+  <text x="280" y="260" class="sub">常绿</text>
+  <text x="430" y="260" class="sub">RS485 姿态传感器数据正常（横摇/纵摇有效）</text>
+
+  <rect x="60" y="279" width="680" height="44" class="row"/>
+  <circle cx="100" cy="301" r="7" class="dot-gray"/>
+  <text x="130" y="306" class="lbl">姿态</text>
+  <text x="280" y="306" class="sub">常灰</text>
+  <text x="430" y="306" class="sub">姿态数据超时（RS485 未接/传感器离线）</text>
+
+  <!-- WiFi 灯 -->
+  <rect x="60" y="325" width="680" height="0" class="row-alt"/>
+</svg>

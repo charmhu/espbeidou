@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 460" font-family="Microsoft YaHei, sans-serif" font-size="14">
+  <defs>
+    <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2c3e50"/>
+    </marker>
+    <style>
+      .board { fill:#f5f7f5; stroke:#526774; stroke-width:2; rx:10; }
+      .term { fill:#3a3f44; stroke:#1a2a33; stroke-width:1.5; rx:3; }
+      .pin { fill:#ffd34d; stroke:#1a2a33; stroke-width:1; }
+      .wire-rx { stroke:#e74c3c; stroke-width:3; fill:none; }
+      .wire-gnd { stroke:#34495e; stroke-width:3; fill:none; }
+      .wire-vcc { stroke:#f39c12; stroke-width:3; fill:none; }
+      .wire-nc { stroke:#bdc3c7; stroke-width:2; fill:none; stroke-dasharray:6,4; }
+      .lbl { fill:#1a2a33; font-weight:bold; }
+      .sub { fill:#526774; font-size:12; }
+      .chip { fill:#eaf2ed; stroke:#2c7a4f; stroke-width:1.5; rx:6; }
+    </style>
+  </defs>
+
+  <text x="430" y="32" text-anchor="middle" font-size="20" font-weight="bold" fill="#1a2a33">GNSS 模块接线图（6 针 UART 端子）</text>
+
+  <!-- GNSS 模块侧 -->
+  <rect x="40" y="70" width="260" height="320" class="chip"/>
+  <text x="170" y="100" text-anchor="middle" class="lbl">GNSS 接收机</text>
+  <text x="170" y="120" text-anchor="middle" class="sub">WTRTK-982 / UM982</text>
+
+  <rect x="90" y="150" width="60" height="22" class="term"/>
+  <text x="120" y="166" text-anchor="middle" fill="#fff" font-size="12">TX</text>
+  <rect x="90" y="190" width="60" height="22" class="term"/>
+  <text x="120" y="206" text-anchor="middle" fill="#fff" font-size="12">RX</text>
+  <rect x="90" y="230" width="60" height="22" class="term"/>
+  <text x="120" y="246" text-anchor="middle" fill="#fff" font-size="12">GND</text>
+  <rect x="90" y="270" width="60" height="22" class="term"/>
+  <text x="120" y="286" text-anchor="middle" fill="#fff" font-size="12">VCC</text>
+
+  <circle cx="170" cy="161" r="6" fill="#e74c3c"/>
+  <circle cx="170" cy="201" r="6" fill="#bdc3c7"/>
+  <circle cx="170" cy="241" r="6" fill="#34495e"/>
+  <circle cx="170" cy="281" r="6" fill="#f39c12"/>
+
+  <!-- 接线 -->
+  <path d="M176 161 C 300 161, 480 250, 520 250" class="wire-rx"/>
+  <path d="M176 201 C 280 201, 400 201, 460 201" class="wire-nc"/>
+  <path d="M176 241 C 300 241, 480 290, 520 290" class="wire-gnd"/>
+  <path d="M176 281 C 300 281, 480 330, 520 330" class="wire-vcc"/>
+
+  <text x="340" y="155" fill="#e74c3c" font-size="12" font-weight="bold">TX → RXD</text>
+  <text x="320" y="195" fill="#95a5a6" font-size="11">RX 不接</text>
+  <text x="340" y="235" fill="#34495e" font-size="12">GND → GND</text>
+  <text x="340" y="275" fill="#f39c12" font-size="12">VCC → 3V3/5V</text>
+
+  <!-- 开发板侧 -->
+  <rect x="520" y="70" width="300" height="320" class="board"/>
+  <text x="670" y="100" text-anchor="middle" class="lbl">ESP32-S3 开发板</text>
+  <text x="670" y="120" text-anchor="middle" class="sub">6 针 UART 端子（DIP 拨排针侧）</text>
+
+  <!-- 端子排 -->
+  <rect x="560" y="200" width="220" height="170" fill="#2c3e50" rx="4"/>
+  <text x="670" y="220" text-anchor="middle" fill="#ecf0f1" font-size="12" font-weight="bold">UART 端子（丝印 UART2）</text>
+
+  <!-- 引脚 -->
+  <g font-size="11" fill="#fff">
+    <circle cx="600" cy="250" r="8" class="pin"/>
+    <text x="600" y="254" text-anchor="middle" fill="#1a2a33" font-weight="bold">RXD</text>
+    <text x="600" y="278" text-anchor="middle">GPIO44</text>
+
+    <circle cx="650" cy="250" r="8" class="pin"/>
+    <text x="650" y="254" text-anchor="middle" fill="#1a2a33" font-weight="bold">TXD</text>
+    <text x="650" y="278" text-anchor="middle">GPIO43</text>
+
+    <circle cx="700" cy="250" r="8" class="pin"/>
+    <text x="700" y="254" text-anchor="middle" fill="#1a2a33" font-weight="bold">GND</text>
+
+    <circle cx="750" cy="250" r="8" class="pin"/>
+    <text x="750" y="254" text-anchor="middle" fill="#1a2a33" font-weight="bold">VCC</text>
+  </g>
+
+  <rect x="570" y="310" width="200" height="44" fill="#ecf0f1" rx="4"/>
+  <text x="670" y="330" text-anchor="middle" class="lbl" font-size="12">GNSS RX 悬空</text>
+  <text x="670" y="347" text-anchor="middle" class="sub" font-size="11">模块单向发送 NMEA</text>
+
+  <!-- 底部说明 -->
+  <rect x="60" y="410" width="740" height="36" fill="#fdf2e8" rx="6"/>
+  <text x="430" y="433" text-anchor="middle" fill="#c97a2c" font-size="12">
+    接线只需 3 根：GNSS TX → RXD、GND、VCC。刷机/监控走原生 USB（COM4），不占用此端子，互不干扰。
+  </text>
+</svg>

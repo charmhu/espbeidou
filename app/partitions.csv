@@ -1,0 +1,5 @@
+# Name,   Type, SubType, Offset,  Size, Flags
+# 自定义分区表：factory 由默认 1500K 扩到 4MB（板载 16MB flash，空间充裕）
+nvs,      data, nvs,     0x9000,  0x6000,
+phy_init, data, phy,     0xf000,  0x1000,
+factory,  app,  factory, 0x10000, 0x400000,

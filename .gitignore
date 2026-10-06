@@ -1,0 +1,18 @@
+# 编译产物（idf.py build 生成，可随时重建）
+app/build/
+
+# ESP-IDF 组件管理器自动下载的依赖（dependencies.lock 已锁定版本，可重建）
+app/managed_components/
+
+# 微雪官方例程包（133MB，含固件二进制；公开资料，需要时重新下载：
+# https://github.com/waveshareteam/ESP32-S3-Touch-LCD-7）
+ESP32-S3-Touch-LCD-7/
+
+# IDE / 助手目录
+.trae/
+.codebuddy/
+
+# 临时文件
+*.log
+*.tmp
+Thumbs.db

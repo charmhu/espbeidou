@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 440" font-family="Microsoft YaHei, sans-serif" font-size="13">
+  <defs>
+    <marker id="arr3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2c3e50"/>
+    </marker>
+    <style>
+      .src { fill:#eaf2ed; stroke:#2c7a4f; stroke-width:1.5; rx:6; }
+      .proc { fill:#fdf2e8; stroke:#c97a2c; stroke-width:1.5; rx:6; }
+      .out { fill:#e8eef2; stroke:#2c3e50; stroke-width:1.5; rx:6; }
+      .lbl { fill:#1a2a33; font-weight:bold; }
+      .sub { fill:#526774; font-size:11; }
+      .arr { stroke:#2c3e50; stroke-width:1.6; fill:none; marker-end:url(#arr3); }
+      .note { fill:#c97a2c; font-size:11; }
+    </style>
+  </defs>
+
+  <text x="430" y="28" text-anchor="middle" font-size="18" font-weight="bold" fill="#1a2a33">关键数据来源与流向</text>
+
+  <!-- 左列：数据源 -->
+  <rect x="40" y="60" width="200" height="64" class="src"/>
+  <text x="140" y="84" text-anchor="middle" class="lbl">GNSS (GGA/RMC)</text>
+  <text x="140" y="102" text-anchor="middle" class="sub">经纬度 / 高程 / 卫星 / 定位类型</text>
+  <text x="140" y="117" text-anchor="middle" class="sub">船速 / 航迹向 / UTC 时间</text>
+
+  <rect x="40" y="148" width="200" height="64" class="src"/>
+  <text x="140" y="172" text-anchor="middle" class="lbl">GNSS (HPR/THS)</text>
+  <text x="140" y="190" text-anchor="middle" class="sub">船艏向（主→从基线方位）</text>
+
+  <rect x="40" y="236" width="200" height="64" class="src"/>
+  <text x="140" y="260" text-anchor="middle" class="lbl">RS485 姿态仪</text>
+  <text x="140" y="278" text-anchor="middle" class="sub">横摇 / 纵摇 / 内部 RTC</text>
+
+  <rect x="40" y="324" width="200" height="56" class="src"/>
+  <text x="140" y="348" text-anchor="middle" class="lbl">Wi-Fi / SNTP</text>
+  <text x="140" y="366" text-anchor="middle" class="sub">网络授时</text>
+
+  <!-- 中列：融合处理 -->
+  <rect x="330" y="130" width="200" height="180" class="proc"/>
+  <text x="430" y="156" text-anchor="middle" class="lbl">数据融合</text>
+  <text x="430" y="176" text-anchor="middle" class="sub">navigation_data_t</text>
+  <text x="430" y="196" text-anchor="middle" class="sub">attitude_data_t</text>
+  <line x1="240" y1="92" x2="330" y2="150" class="arr"/>
+  <line x1="240" y1="180" x2="330" y2="180" class="arr"/>
+  <line x1="240" y1="268" x2="330" y2="240" class="arr"/>
+
+  <!-- 时间处理 -->
+  <rect x="330" y="340" width="200" height="56" class="proc"/>
+  <text x="430" y="362" text-anchor="middle" class="lbl">系统时钟</text>
+  <text x="430" y="380" text-anchor="middle" class="sub">优先级：SNTP ≥ GNSS(RMC)</text>
+  <line x1="240" y1="92" x2="330" y2="355" class="arr"/>
+  <text x="270" y="230" class="note">RMC 授时</text>
+  <line x1="240" y1="352" x2="330" y2="368" class="arr"/>
+
+  <!-- 右列：输出 -->
+  <rect x="620" y="60" width="200" height="56" class="out"/>
+  <text x="720" y="84" text-anchor="middle" class="lbl">LCD 界面</text>
+  <text x="720" y="102" text-anchor="middle" class="sub">航行状态 / 船体姿态</text>
+
+  <rect x="620" y="140" width="200" height="56" class="out"/>
+  <text x="720" y="164" text-anchor="middle" class="lbl">网络报文</text>
+  <text x="720" y="182" text-anchor="middle" class="sub">UDP/TCP 上报服务器</text>
+
+  <rect x="620" y="220" width="200" height="56" class="out"/>
+  <text x="720" y="244" text-anchor="middle" class="lbl">顶栏时钟</text>
+  <text x="720" y="262" text-anchor="middle" class="sub">姿态 RTC 优先 → 系统时钟</text>
+
+  <rect x="620" y="300" width="200" height="56" class="out"/>
+  <text x="720" y="324" text-anchor="middle" class="lbl">「时间校准」</text>
+  <text x="720" y="342" text-anchor="middle" class="sub">系统时间 → 写入姿态 RTC</text>
+
+  <line x1="530" y1="170" x2="620" y2="88" class="arr"/>
+  <line x1="530" y1="200" x2="620" y2="168" class="arr"/>
+  <line x1="530" y1="368" x2="620" y2="248" class="arr"/>
+  <line x1="530" y1="368" x2="620" y2="328" class="arr"/>
+
+  <!-- 姿态 RTC 反馈 -->
+  <path d="M620 328 C 560 328, 560 268, 240 268" stroke="#2c7a4f" stroke-width="1.4" fill="none" stroke-dasharray="5,3" marker-end="url(#arr3)"/>
+  <text x="380" y="300" fill="#2c7a4f" font-size="11">校准后写入姿态 RTC</text>
+</svg>
