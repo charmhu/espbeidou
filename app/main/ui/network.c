@@ -620,6 +620,13 @@ network_result_t network_send(const network_config_t *config, const navigation_d
         used += (size_t)count;
         first_field = false;
     }
+    /* 航位推算标识：GNSS 丢星、坐标为陀螺推算时附加 "dr":1，提醒后台勿当真实定位 */
+    if (navigation != NULL && navigation->dr_active) {
+        int dr_n = snprintf(packet + used, sizeof(packet) - used, "%s\"dr\":1",
+                            first_field ? "" : ",");
+        if (dr_n < 0 || (size_t)dr_n >= sizeof(packet) - used) return NETWORK_PACKET_TOO_LARGE;
+        used += (size_t)dr_n;
+    }
     const int count = snprintf(packet + used, sizeof(packet) - used, "%s",
                                config->protocol == NETWORK_TCP ? "}\n" : "}");
     if (count < 0 || (size_t)count >= sizeof(packet) - used) return NETWORK_PACKET_TOO_LARGE;

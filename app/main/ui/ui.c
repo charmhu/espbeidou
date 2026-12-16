@@ -3,6 +3,7 @@
 #include "network.h"
 #include "gnss.h"
 #include "rs485.h"
+#include "dr.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
@@ -62,6 +63,7 @@ static lv_obj_t *dot_wifi;    /* 顶部状态灯：WiFi */
 static lv_obj_t *title_time_label;   /* 顶部实时时间（传感器 RTC，未通时用系统时间） */
 static lv_obj_t *satellites_label;
 static lv_obj_t *fix_type_label;
+static lv_obj_t *dr_label;    /* 「航位推算」橙色角标：仅 GNSS 丢星推算期间显示 */
 static lv_obj_t *latitude_label;
 static lv_obj_t *longitude_label;
 static lv_obj_t *altitude_label;
@@ -308,10 +310,11 @@ static const char *fix_type_name(uint8_t fix_type)
 static void refresh_values(void)
 {
     /* 北斗灯三态：RTK 固定(4)/浮点(5) 常绿；收到数据但非 RTK(0/1/2) 以 1s 周期绿闪；
-       数据超时常灰。200ms 刷新节拍下用 lv_tick 做 500ms 翻转。 */
-    bool gnss_green = valid_data &&
-                      (latest.fix_type == 4 || latest.fix_type == 5 ||
-                       (lv_tick_get() / 500) % 2 == 0);
+       数据超时常灰；航位推算（DR）期间同样绿闪，提示坐标为推算值。
+       200ms 刷新节拍下用 lv_tick 做 500ms 翻转。 */
+    bool rtk_locked = valid_data && !latest.dr_active &&
+                      (latest.fix_type == 4 || latest.fix_type == 5);
+    bool gnss_green = valid_data && (rtk_locked || (lv_tick_get() / 500) % 2 == 0);
     lv_obj_set_style_bg_color(dot_gnss, lv_color_hex(gnss_green ? DOT_ON : DOT_OFF), 0);
     lv_obj_set_style_bg_color(dot_att, lv_color_hex(valid_attitude ? DOT_ON : DOT_OFF), 0);
     lv_obj_set_style_bg_color(dot_wifi,
@@ -334,13 +337,28 @@ static void refresh_values(void)
         for (size_t index = 0; index < sizeof(values) / sizeof(values[0]); ++index) {
             lv_label_set_text(values[index], "--");
         }
+        lv_obj_add_flag(dr_label, LV_OBJ_FLAG_HIDDEN);
     } else {
         lv_label_set_text_fmt(satellites_label, "%02u", (unsigned int)latest.satellites);
-        lv_label_set_text(fix_type_label, fix_type_name(latest.fix_type));
+        /* DR 推算期间：定位类型固定显示「航位推算」橙色，并亮出角标 */
+        if (latest.dr_active) {
+            lv_label_set_text(fix_type_label, "航位推算");
+            lv_obj_set_style_text_color(fix_type_label, lv_color_hex(0xD76940), 0);
+            lv_obj_clear_flag(dr_label, LV_OBJ_FLAG_HIDDEN);
+        } else {
+            lv_label_set_text(fix_type_label, fix_type_name(latest.fix_type));
+            lv_obj_set_style_text_color(fix_type_label, lv_color_hex(teal), 0);
+            lv_obj_add_flag(dr_label, LV_OBJ_FLAG_HIDDEN);
+        }
         lv_label_set_text_fmt(latitude_label, "%.6f %s", fabs(latest.latitude_deg), latest.latitude_deg >= 0 ? "N" : "S");
         lv_label_set_text_fmt(longitude_label, "%.6f %s", fabs(latest.longitude_deg), latest.longitude_deg >= 0 ? "E" : "W");
         lv_label_set_text_fmt(altitude_label, "%.1f m", (double)latest.altitude_m);
-        lv_label_set_text_fmt(age_label, "%.1f s", (double)lv_tick_elaps(received_at) / 1000.0);
+        /* 数据年龄：GNSS 直通时显示帧龄；DR 推算时显示已连续推算时长 */
+        if (latest.dr_active) {
+            lv_label_set_text_fmt(age_label, "DR %.0f s", (double)dr_elapsed_s());
+        } else {
+            lv_label_set_text_fmt(age_label, "%.1f s", (double)lv_tick_elaps(received_at) / 1000.0);
+        }
         /* 两种单位都保留两位小数：低速/系泊时微小速度不被抹掉（如 0.04 kn / 0.07 km/h） */
         if (speed_kmh) {
             lv_label_set_text_fmt(speed_label, "%.2f", (double)latest.speed_knots * 1.852);
@@ -397,11 +415,21 @@ static void refresh_values(void)
 static void poll_navigation(lv_timer_t *timer)
 {
     (void)timer;
-    navigation_data_t incoming;
+    navigation_data_t gnss_frame;
     attitude_data_t incoming_attitude;
-    if (gnss_read_navigation(&incoming)) ui_receive_navigation(&incoming);
+    imu_motion_t motion;
+    bool have_gnss = gnss_read_navigation(&gnss_frame);
+    bool have_imu = rs485_read_motion(&motion);
     if (rs485_read_attitude(&incoming_attitude)) ui_receive_attitude(&incoming_attitude);
-    if (valid_data && lv_tick_elaps(received_at) >= 3000) valid_data = false;
+    /* 导航数据统一经 DR 融合层：GNSS 正常时直通；丢星时陀螺积分航向 +
+       冻结船速推算坐标（dr_active=true）；推算超时后整体失效显示 "--"。 */
+    navigation_data_t fused;
+    if (dr_update(have_gnss, have_gnss ? &gnss_frame : NULL,
+                  have_imu, have_imu ? &motion : NULL, &fused)) {
+        ui_receive_navigation(&fused);
+    } else {
+        valid_data = false;
+    }
     if (valid_attitude && lv_tick_elaps(attitude_received_at) >= 3000) valid_attitude = false;
     update_title_time();
     refresh_values();
@@ -1132,6 +1160,14 @@ static void build_navigation(lv_obj_t *parent)
     text(gnss_card, "定位类型", 226, 42, &ui_font_cn, muted);
     /* 定位类型是中文状态（未定位/单点定位/差分定位/RTK固定/RTK浮点），必须用 ui_font_cn */
     fix_type_label = text(gnss_card, "--", 226, 70, &ui_font_cn, teal);
+    /* 「航位推算」角标：GNSS 丢星时坐标由陀螺推算产生，橙色胶囊提示，平时隐藏 */
+    dr_label = text(gnss_card, "航位推算", 416, 10, &ui_font_cn, 0xFFFFFF);
+    lv_obj_set_style_bg_color(dr_label, lv_color_hex(0xD76940), 0);
+    lv_obj_set_style_bg_opa(dr_label, LV_OPA_COVER, 0);
+    lv_obj_set_style_radius(dr_label, 11, 0);
+    lv_obj_set_style_pad_hor(dr_label, 8, 0);
+    lv_obj_set_style_pad_ver(dr_label, 2, 0);
+    lv_obj_add_flag(dr_label, LV_OBJ_FLAG_HIDDEN);
     text(gnss_card, "数据年龄", 428, 42, &ui_font_cn, muted);
     age_label = text(gnss_card, "--", 428, 66, &lv_font_montserrat_24, teal);
     divider(gnss_card, 20, 116, 568, 1);

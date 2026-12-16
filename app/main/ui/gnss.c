@@ -48,6 +48,7 @@ static const char *TAG = "gnss";
 
 static QueueHandle_t s_nav_queue;
 static bool s_started;
+static int64_t s_last_pub_us;   /* 最后一次发布融合帧的 esp_timer 时间戳 */
 
 /* ---------------- NMEA 基础工具 ---------------- */
 
@@ -342,7 +343,11 @@ static void gnss_task(void *arg)
                                      baud_rates[baud_index], GNSS_UART_RX_GPIO);
                         }
                     }
-                    if (gga_seen) xQueueOverwrite(s_nav_queue, &merged);
+                    if (gga_seen) {
+                        merged.dr_active = false;   /* 真实 GNSS 帧，非航位推算 */
+                        xQueueOverwrite(s_nav_queue, &merged);
+                        s_last_pub_us = esp_timer_get_time();
+                    }
                 }
             } else if (byte != '\r') {
                 if (line_len < sizeof(line) - 1) {
@@ -430,4 +435,19 @@ bool gnss_read_navigation(navigation_data_t *out)
 {
     if (s_nav_queue == NULL || out == NULL) return false;
     return xQueuePeek(s_nav_queue, out, 0) == pdTRUE;
+}
+
+int64_t gnss_last_pub_us(void)
+{
+    return s_last_pub_us;
+}
+
+/* 【GNSS 端兜底判定】供 DR 层调用：帧龄 + fix_type 综合判定 GNSS 是否定位在线。 */
+bool dr_is_gnss_fixed(void)
+{
+    navigation_data_t nav;
+    if (!gnss_read_navigation(&nav)) return false;
+    if (nav.fix_type == 0) return false;
+    int64_t age_us = esp_timer_get_time() - s_last_pub_us;
+    return age_us <= (int64_t)3000 * 1000LL;   /* 3 秒超时，同 ui.c */
 }

@@ -54,6 +54,7 @@
 static const char *TAG = "rs485";
 static QueueHandle_t s_att_queue;
 static QueueHandle_t s_time_queue;  /* 长度 1，xQueueOverwrite 保存最新 RTC 时间 */
+static QueueHandle_t s_motion_queue; /* 长度 1，xQueueOverwrite 保存最新 IMU 角速度+姿态 */
 static SemaphoreHandle_t s_uart_mutex;   /* 轮询任务与 UI 校准任务串行访问 UART */
 static bool s_ready;
 
@@ -212,6 +213,16 @@ static bool modbus_read_attitude_locked(attitude_data_t *att)
         att->roll_deg  = s_roll;
         att->pitch_deg = -s_pitch;   /* 安装方向补偿：取反 */
     }
+
+    /* 随姿态帧一并发布 DR 航位推算所需的运动数据：机体角速度（度/秒）+ 姿态角 */
+    imu_motion_t motion = {
+        .gx_dps = imu.gx * 180.0f / (float)M_PI,
+        .gy_dps = imu.gy * 180.0f / (float)M_PI,
+        .gz_dps = imu.gz * 180.0f / (float)M_PI,
+        .roll_deg = att->roll_deg,
+        .pitch_deg = att->pitch_deg,
+    };
+    xQueueOverwrite(s_motion_queue, &motion);
     return true;
 }
 
@@ -311,6 +322,9 @@ esp_err_t rs485_init(void)
     s_time_queue = xQueueCreate(1, sizeof(rs485_time_t));
     if (s_time_queue == NULL) return ESP_ERR_NO_MEM;
 
+    s_motion_queue = xQueueCreate(1, sizeof(imu_motion_t));
+    if (s_motion_queue == NULL) return ESP_ERR_NO_MEM;
+
     s_uart_mutex = xSemaphoreCreateMutex();
     if (s_uart_mutex == NULL) return ESP_ERR_NO_MEM;
 
@@ -384,6 +398,12 @@ bool rs485_read_time(rs485_time_t *out)
 {
     if (!s_ready || out == NULL) return false;
     return xQueuePeek(s_time_queue, out, 0) == pdTRUE;
+}
+
+bool rs485_read_motion(imu_motion_t *out)
+{
+    if (!s_ready || out == NULL) return false;
+    return xQueuePeek(s_motion_queue, out, 0) == pdTRUE;
 }
 
 /* ---- 时间校准（把终端系统时间写入传感器 RTC） ---- */

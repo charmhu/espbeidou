@@ -5,6 +5,7 @@ idf_component_register(
         "ui/network.c"
         "ui/gnss.c"
         "ui/rs485.c"
+        "ui/dr.c"
         "ui/fonts/ui_font_cn.c"
         "ui/images/ui_wallpaper.c"
         "../components/waveshare_rgb_lcd_port.c"

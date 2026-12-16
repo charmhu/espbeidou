@@ -18,6 +18,7 @@ typedef struct {
     float course_deg;     /* 对地航向 COG：[0, 360)，驱动顶部航向刻度。 */
     float heading_deg;    /* 船艏向 HDG：[0, 360)，驱动船体朝向；不要与 COG 混用。 */
     uint8_t fix_type;     /* 定位类型：NMEA GGA 质量码，仅接受 0/1/2/4/5（未定位/单点/差分/RTK固定/RTK浮点）。 */
+    bool dr_active;       /* true=坐标由航位推算（DR）产生：GNSS 丢星，陀螺积分航向+冻结船速推进，仅供参考 */
 } navigation_data_t;
 
 /* 姿态与定位分开更新和计时，轴向与正负号在适配层按安装方式统一。 */
@@ -49,6 +50,14 @@ bool rs485_read_navigation(navigation_data_t *data);
 bool rs485_read_attitude(attitude_data_t *data);
 /* 非阻塞读取传感器 RTC 最新时间（约每秒更新一次）；从未读到过返回 false。 */
 bool rs485_read_time(rs485_time_t *out);
+
+/* 【航位推算用】IMU 原始角速度（度/秒，机体轴）+ 姿态角（与显示同源的补偿后值）。
+ * 由姿态轮询任务随每帧姿态一并产出（约 10Hz），读取语义同 rs485_read_attitude。 */
+typedef struct {
+    float gx_dps, gy_dps, gz_dps;   /* 角速度，度/秒；gz 为绕机体竖轴的转艏速率 */
+    float roll_deg, pitch_deg;      /* 横摇/纵摇（度），用于把角速度投影到水平面 */
+} imu_motion_t;
+bool rs485_read_motion(imu_motion_t *out);
 
 /* 【时间校准】把终端系统时间（须已通过 SNTP 同步为北京时间）写入传感器 RTC。
  * 内部创建任务按协议发送：解锁 → 写 0x30~0x33（年月/日时/分秒/毫秒）→ 保存。

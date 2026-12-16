@@ -23,4 +23,10 @@ esp_err_t gnss_init(void);
  * 与 rs485_read_navigation 同语义：底层长度为 1 的覆盖队列 + peek。 */
 bool gnss_read_navigation(navigation_data_t *out);
 
+/* 最后一次发布导航帧的 esp_timer 时间戳（微秒）；从未发布返回 0。 */
+int64_t gnss_last_pub_us(void);
+
+/* GNSS 当前是否定位在线（帧龄<=3s 且 fix_type!=0）；供 DR 融合层判定丢星。 */
+bool dr_is_gnss_fixed(void);
+
 #endif

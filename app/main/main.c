@@ -15,6 +15,7 @@
 #include "network.h"
 #include "gnss.h"
 #include "rs485.h"
+#include "dr.h"
 #include "ui.h"
 #include "waveshare_rgb_lcd_port.h"
 
@@ -98,6 +99,9 @@ void app_main(void)
     if (gnss_result != ESP_OK) {
         ESP_LOGW(TAG, "GNSS init failed (%s), no NMEA navigation", esp_err_to_name(gnss_result));
     }
+
+    /* DR 航位推算融合层：GNSS 丢星时用陀螺积分航向 + 冻结船速推算坐标 */
+    dr_init();
 
     ESP_LOGI(TAG, "starting marine navigation UI");
     if (esp_lv_adapter_lock(-1) == ESP_OK) {
